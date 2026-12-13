@@ -1,6 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ComponentFixture} from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SavedCounter } from '../../models/saved-counter';
+
+import type { SavedCounter } from '../../models/saved-counter';
+
 import { CounterComponent } from './counter.component';
 
 describe('CounterComponent', () => {

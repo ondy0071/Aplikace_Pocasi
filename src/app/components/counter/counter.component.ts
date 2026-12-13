@@ -8,7 +8,8 @@ import {
   IonCardTitle,
   IonInput,
 } from '@ionic/angular';
-import { SavedCounter } from '../../models/saved-counter';
+
+import type { SavedCounter } from '../../models/saved-counter';
 
 @Component({
   selector: 'app-counter',
@@ -56,6 +57,7 @@ export class CounterComponent {
       id: crypto.randomUUID(),
       name,
       value: this.count,
+      createdAt: new Date().toISOString(),
     });
 
     this.counterName = '';
