@@ -1,0 +1,7 @@
+{
+  "name": "pocasi-app",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
