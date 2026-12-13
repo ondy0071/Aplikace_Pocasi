@@ -112,18 +112,13 @@ describe('CounterService', () => {
       value: 'this is not a valid JSON',
     });
 
-    const errorSpy = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     await service.initialize();
 
     expect(service.counters()).toEqual([]);
     expect(service.initialized()).toBe(true);
-    expect(errorSpy).toHaveBeenCalledWith(
-      'Historii počítadel se nepodařilo načíst.',
-      expect.any(Error),
-    );
+    expect(errorSpy).toHaveBeenCalledWith('Historii počítadel se nepodařilo načíst.', expect.any(Error));
 
     errorSpy.mockRestore();
   });
