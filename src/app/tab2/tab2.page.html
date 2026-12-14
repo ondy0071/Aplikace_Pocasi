@@ -1,19 +1,18 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Historie</ion-title>
+    <ion-button slot="end" fill="clear" [disabled]="signingOut()" (click)="logout()"> Odhlásit se </ion-button>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  @if (authError()) {
-  <p class="state-message">{{ authError() }}</p>
-  } @else if (auth.userId(); as uid) {
-  <p class="state-message">Anonymní uživatel: {{ uid }}</p>
-  } @else {
-  <p class="state-message">Přihlašuji…</p>
-  }
-
-  @if (!counterService.initialized()) {
+  @if (auth.user(); as user) {
+  <p class="state-message">Účet: {{ user.email || user.displayName || user.uid }}</p>
+  } @if (logoutError()) {
+  <p class="state-message" role="alert">{{ logoutError() }}</p>
+  } @if (counterService.errorMessage()) {
+  <p class="state-message" role="alert">{{ counterService.errorMessage() }}</p>
+  } @if (!counterService.initialized()) {
   <div class="state-message">
     <ion-spinner></ion-spinner>
     <p>Načítám historii…</p>

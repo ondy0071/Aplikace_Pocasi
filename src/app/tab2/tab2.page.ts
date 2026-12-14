@@ -1,5 +1,4 @@
 import { DatePipe } from '@angular/common';
-import type { OnInit } from '@angular/core';
 import { Component, inject, signal } from '@angular/core';
 import {
   IonButton,
@@ -35,21 +34,11 @@ import { FirebaseCounterService } from '../services/firebase-counter.service';
     IonToolbar,
   ],
 })
-export class Tab2Page implements OnInit {
+export class Tab2Page {
   readonly counterService = inject(FirebaseCounterService);
   readonly auth = inject(FirebaseAuthService);
-  readonly authError = signal('');
-
-  async ngOnInit(): Promise<void> {
-    await this.counterService.initialize();
-
-    try {
-      await this.auth.initialize();
-    } catch (error) {
-      console.error(error);
-      this.authError.set('Přihlášení se nezdařilo. Zkontrolujte konfiguraci.');
-    }
-  }
+  readonly signingOut = signal(false);
+  readonly logoutError = signal('');
 
   async remove(id: string): Promise<void> {
     await this.counterService.remove(id);
@@ -57,5 +46,21 @@ export class Tab2Page implements OnInit {
 
   async clear(): Promise<void> {
     await this.counterService.clear();
+  }
+
+  async logout(): Promise<void> {
+    if (this.signingOut()) {
+      return;
+    }
+
+    this.logoutError.set('');
+    this.signingOut.set(true);
+    try {
+      await this.auth.logout();
+    } catch {
+      this.logoutError.set('Odhlášení se nezdařilo. Zkuste to znovu.');
+    } finally {
+      this.signingOut.set(false);
+    }
   }
 }

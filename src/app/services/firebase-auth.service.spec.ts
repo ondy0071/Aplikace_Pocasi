@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+
 import { FirebaseAuthService } from './firebase-auth.service';
 
 describe('FirebaseAuthService', () => {

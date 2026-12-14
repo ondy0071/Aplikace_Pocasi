@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+
 import { FirebaseCounterService } from './firebase-counter.service';
 
 describe('FirebaseCounterService', () => {
