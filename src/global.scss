@@ -35,3 +35,55 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+ion-content {
+  --background: #0a0a0e;
+  background: #0a0a0e;
+}
+
+ion-toolbar {
+  --background: #121218;
+  --border-color: rgba(212, 175, 55, 0.16);
+}
+
+ion-tab-bar {
+  --background: #121218;
+  --border: 1px solid rgba(212, 175, 55, 0.16);
+  --color: #9ca3af;
+  --color-selected: #d4af37;
+}
+
+ion-button {
+  --border-radius: 10px;
+}
+
+ion-button[fill="outline"] {
+  --border-color: rgba(212, 175, 55, 0.75);
+  --color: #e6c687;
+}
+
+.season-btn.active {
+  border: 2px solid #d4af37 !important;
+  background: rgba(212, 175, 55, 0.14) !important;
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
+}
+
+app-tab2 {
+  ion-card {
+    --background: #121218;
+    background: #121218 !important;
+    border: 1px solid rgba(212, 175, 55, 0.2) !important;
+    border-radius: 16px !important;
+  }
+
+  .counter-value,
+  .temp-value,
+  [class*="temp"],
+  [class*="value"] {
+    color: #e6c687 !important;
+  }
+
+  ion-icon[name*="star"] {
+    color: #d4af37 !important;
+  }
+}

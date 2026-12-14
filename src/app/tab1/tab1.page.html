@@ -1,9 +1,104 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>CounterApp</ion-title>
-  </ion-toolbar>
-</ion-header>
+﻿<app-app-header title="Počasí" iconSrc="assets/pocasi.png"></app-app-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <app-counter heading="Nové počítadlo" (saved)="onSaved($event)"></app-counter>
+  <div style="max-width: 640px; margin: 0 auto">
+    <ion-searchbar
+      [(ngModel)]="searchQuery"
+      (ionInput)="onSearchChange()"
+      placeholder="Vyhledat město (např. Zlín, Praha, Brno)..."
+      debounce="300"
+    ></ion-searchbar>
+
+    @if (weatherService.searching()) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner name="dots"></ion-spinner>
+    </div>
+    } @if (weatherService.searchResults().length > 0) {
+    <ion-list>
+      @for (place of weatherService.searchResults(); track place.id) {
+      <ion-item button (click)="selectSearchResult(place)">
+        <ion-label>
+          <h3>{{ place.name }}</h3>
+          <p>{{ formatPlaceSubtitle(place) }}</p>
+        </ion-label>
+      </ion-item>
+      }
+    </ion-list>
+    }
+
+    <div style="display: flex; gap: 8px; margin: 12px 0">
+      <ion-button expand="block" fill="outline" (click)="useLocation()" style="flex: 1">
+        <ion-icon slot="start" name="location-outline"></ion-icon>
+        Moje poloha
+      </ion-button>
+      <ion-button
+        expand="block"
+        (click)="saveToFavorites()"
+        [disabled]="!weatherService.weather()"
+        style="flex: 1; --background: #d4af37; --color: #0a0a0e; font-weight: 700"
+      >
+        <ion-icon slot="start" name="star-outline"></ion-icon>
+        Uložit místo
+      </ion-button>
+    </div>
+
+    @if (weatherService.errorMessage()) {
+    <p style="color: #e6c687">{{ weatherService.errorMessage() }}</p>
+    } @if (weatherService.loading()) {
+    <div class="ion-text-center ion-padding">
+      <ion-spinner></ion-spinner>
+    </div>
+    } @else {
+    <app-weather-card [data]="weatherService.weather()"></app-weather-card>
+    }
+  </div>
+
+  <ion-modal
+    #duplicateModal
+    [isOpen]="duplicateCityName() !== null"
+    [backdropDismiss]="true"
+    (didDismiss)="duplicateCityName.set(null)"
+  >
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Upozornění</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <div
+          style="
+            max-width: 420px;
+            margin: 24px auto;
+            background: #121218;
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            border-radius: 18px;
+            padding: 22px 18px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+          "
+        >
+          <p style="margin: 0; color: #f4f4f6; font-size: 1.05rem; font-weight: 600">
+            Město je již uloženo v oblíbených místech.
+          </p>
+          <img
+            src="assets/zavrit.png"
+            alt="Zavřít"
+            style="width: 68px; height: 68px; object-fit: contain; border-radius: 16px"
+          />
+          <ion-button
+            type="button"
+            expand="block"
+            style="width: 100%; max-width: 220px; --background: #d4af37; --color: #0a0a0e; font-weight: 700"
+            (click)="closeDuplicateModal()"
+          >
+            Zavřít
+          </ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>

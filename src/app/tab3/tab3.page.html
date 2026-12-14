@@ -1,75 +1,238 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Odpočet do svátku</ion-title>
-  </ion-toolbar>
-</ion-header>
+﻿<app-app-header title="Svátky" iconSrc="assets/svatky.png"></app-app-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <div class="page-content">
-    <section aria-labelledby="holidays-heading" [attr.aria-busy]="loading()">
-      <h2 id="holidays-heading">Kolik dnů zbývá do…</h2>
-      <p>Vyberte český svátek a zobrazte počet zbývajících kalendářních dnů.</p>
+  <style>
+    .season-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .season-btn {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0a0a0e;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+    }
+    .season-btn.active {
+      border: 2px solid #d4af37;
+      background: rgba(212, 175, 55, 0.14);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.25);
+    }
+    .box-card {
+      background: #121218;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .box-title {
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    .detail-box {
+      margin-top: 12px;
+      background: #0a0a0e;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+    .detail-header-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+    }
+    .detail-corner-icon {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+  </style>
 
-      <ion-button [disabled]="loading()" (click)="loadHolidays()">
-        {{ loading() ? 'Načítám…' : 'Načíst znovu' }}
+  <div class="page-content" style="max-width: 640px; margin: 0 auto">
+    <section aria-labelledby="holidays-heading" [attr.aria-busy]="loading()">
+      <h2 id="holidays-heading" style="margin: 0">Svátky a odpočty</h2>
+      <p style="margin: 4px 0 10px; opacity: 0.8">Nejbližší svátek a rozdělení podle ročních období.</p>
+      <ion-button
+        size="small"
+        style="--background: #d4af37; --color: #0a0a0e; font-weight: 700"
+        [disabled]="loading()"
+        (click)="loadHolidays()"
+      >
+        {{ loading() ? 'Načítám…' : 'Aktualizovat' }}
       </ion-button>
 
-      @if (loading()) {
+      <!-- Banner: Dnes má svátek -->
+      @if (!refreshingNameDay()) {
+      <div
+        class="box-card"
+        style="margin: 14px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px"
+      >
+        <div style="display: flex; align-items: center; gap: 12px">
+          <img
+            src="assets/dnesmasvatek.png"
+            alt="Dnes má svátek"
+            style="width: 40px; height: 40px; object-fit: contain; flex-shrink: 0"
+          />
+          <div>
+            <div style="font-size: 0.82rem; color: #a1a1aa">Dnes má svátek:</div>
+            <div style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 2px">
+              {{ todayNameDay() }}
+              <span style="font-weight: 400; color: #a1a1aa; font-size: 0.88rem">
+                • {{ today() | date: 'd. M. y' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      } @if (loading()) {
       <div class="state-message" role="status">
         <ion-spinner aria-hidden="true"></ion-spinner>
         <p>Načítám svátky…</p>
       </div>
       } @else if (errorMessage()) {
       <p class="state-message error-message" role="alert">{{ errorMessage() }}</p>
-      } @else if (holidays().length === 0) {
-      <p class="state-message">Pro vybrané období nejsou žádné nadcházející svátky.</p>
-      } @else {
-      <ion-select
-        label="Vyberte svátek"
-        label-placement="stacked"
-        interface="alert"
-        cancel-text="Zrušit"
-        ok-text="Vybrat"
-        [value]="selectedId()"
-        (ionChange)="selectedId.set($event.detail.value)"
-      >
-        @for (holiday of holidays(); track holiday.id) {
-        <ion-select-option [value]="holiday.id">
-          {{ holiday.startDate | date: 'd. M. y' }} – {{ holidayName(holiday) }}
-        </ion-select-option>
-        }
-      </ion-select>
+      } @else { @if (nextHoliday(); as next) {
+      <div class="box-card" style="margin: 14px 0 16px">
+        <div class="box-title">Nejbližší svátek</div>
 
-      @if (selectedHoliday(); as holiday) {
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>{{ holidayName(holiday) }}</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <p>{{ holiday.startDate | date: 'd. M. y' }}</p>
+        <div class="detail-box" style="margin-top: 0">
+          <div class="detail-header-row">
+            <h3 style="margin: 0; font-size: 1.35rem; font-weight: 600; color: #f4f4f6">{{ holidayName(next) }}</h3>
+            <img src="assets/svatky.png" alt="" class="detail-corner-icon" />
+          </div>
+          <p style="margin: 6px 0 12px; color: #a1a1aa; font-size: 0.95rem">{{ next.startDate | date: 'd. M. y' }}</p>
+          <p
+            class="countdown-value"
+            style="margin: 6px 0 10px; font-size: 3.2rem; font-weight: 700; line-height: 1.05; color: #e6c687"
+          >
+            {{ nextHolidayDays() }} dnů
+          </p>
+          <p style="margin: 6px 0 2px; color: #a1a1aa; font-size: 0.92rem">Počet dnů do svátku</p>
+          <p style="margin: 2px 0 0; color: #a1a1aa; font-size: 0.92rem">Počítáno k {{ today() | date: 'd. M. y' }}.</p>
+        </div>
+      </div>
+      }
+
+      <div class="box-card" style="margin-bottom: 16px">
+        <div class="box-title">Svátky podle ročních období</div>
+
+        <div class="season-grid" style="margin-top: 0">
+          @for (season of seasons; track season.key) {
+          <button
+            type="button"
+            class="season-btn"
+            [class.active]="selectedSeason() === season.key"
+            (click)="selectSeason(season.key)"
+          >
+            <div style="font-weight: 700; font-size: 1rem">{{ season.label }}</div>
+            <div style="font-size: 0.8rem; opacity: 0.75; margin-top: 2px">{{ season.months }}</div>
+          </button>
+          }
+        </div>
+
+        @if (seasonHolidays().length === 0) {
+        <p class="state-message">Pro toto roční období nejsou v načteném rozsahu žádné svátky.</p>
+        } @else {
+        <ion-select
+          label="Vyberte svátek v období"
+          label-placement="stacked"
+          interface="alert"
+          cancel-text="Zrušit"
+          ok-text="Vybrat"
+          [value]="selectedHoliday()?.id ?? ''"
+          (ionChange)="selectedId.set($event.detail.value ?? '')"
+        >
+          @for (holiday of seasonHolidays(); track holiday.id) {
+          <ion-select-option [value]="holiday.id">
+            {{ holiday.startDate | date: 'd. M. y' }} – {{ holidayName(holiday) }}
+          </ion-select-option>
+          }
+        </ion-select>
+
+        @if (selectedHoliday(); as holiday) {
+        <div class="detail-box">
+          <div class="detail-header-row">
+            <h3 style="margin: 0; font-size: 1.35rem; font-weight: 600; color: #f4f4f6">{{ holidayName(holiday) }}</h3>
+            <img src="assets/svatky.png" alt="" class="detail-corner-icon" />
+          </div>
+          <p style="margin: 6px 0 12px; color: #a1a1aa; font-size: 0.95rem">
+            {{ holiday.startDate | date: 'd. M. y' }}
+          </p>
           <div aria-live="polite">
-            <p class="countdown-value">{{ remainingDays() }}</p>
+            <p
+              class="countdown-value"
+              style="margin: 6px 0 10px; font-size: 3.2rem; font-weight: 700; line-height: 1.05; color: #e6c687"
+            >
+              {{ remainingDays() }} dnů
+            </p>
             @if (remainingDays() === 0) {
-            <p>Svátek je dnes!</p>
+            <p style="margin: 6px 0 2px; color: #a1a1aa; font-size: 0.92rem">Svátek je dnes!</p>
             } @else {
-            <p>Počet dnů do svátku</p>
+            <p style="margin: 6px 0 2px; color: #a1a1aa; font-size: 0.92rem">Počet dnů do svátku</p>
             }
           </div>
-          <p>Počítáno k {{ today() | date: 'd. M. y' }}.</p>
-        </ion-card-content>
-      </ion-card>
-      } }
-    </section>
+          <p style="margin: 2px 0 0; color: #a1a1aa; font-size: 0.92rem">Počítáno k {{ today() | date: 'd. M. y' }}.</p>
+        </div>
+        } }
+      </div>
 
-    <section>
-      <h2>O aplikaci</h2>
-      <p>Autor: Ondřej Kurtin</p>
-      <p>AP5PM 2026 – CounterApp</p>
-      <p>
-        Zdroj dat:
-        <a href="https://www.openholidaysapi.org/en/">OpenHolidays API</a>
-        (<a href="https://www.openholidaysapi.org/en/faq/">licence ODbL</a>).
-      </p>
+      @if (upcomingList().length > 0) {
+      <div class="box-card" style="margin-top: 16px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px">
+          <span
+            style="
+              font-size: 0.78rem;
+              letter-spacing: 0.06em;
+              text-transform: uppercase;
+              color: #a1a1aa;
+              font-weight: 700;
+            "
+          >
+            Nadcházející svátky
+          </span>
+          <img
+            src="assets/nadchazejici.png"
+            alt=""
+            style="width: 28px; height: 28px; object-fit: contain; flex-shrink: 0"
+          />
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          @for (item of upcomingList(); track item.id) {
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              gap: 8px;
+              padding-top: 6px;
+              border-top: 1px solid rgba(255, 255, 255, 0.06);
+              font-size: 0.9rem;
+            "
+          >
+            <span> <strong>{{ item.startDate | date: 'd. M.' }}</strong> — {{ holidayName(item) }} </span>
+            <span style="color: #e6c687; font-weight: 600; white-space: nowrap">
+              za {{ daysUntilHoliday(item) }} dní
+            </span>
+          </div>
+          }
+        </div>
+      </div>
+      } }
     </section>
   </div>
 </ion-content>

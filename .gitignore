@@ -74,3 +74,7 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+!apk/pocasi-app-debug.apk
+
+!apk/pocasi-app-debug.apk

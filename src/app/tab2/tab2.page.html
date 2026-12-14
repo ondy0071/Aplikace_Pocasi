@@ -1,45 +1,66 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Historie</ion-title>
-    <ion-button slot="end" fill="clear" [disabled]="signingOut()" (click)="logout()"> Odhlásit se </ion-button>
-  </ion-toolbar>
-</ion-header>
+﻿<app-app-header title="Oblíbená místa" iconSrc="assets/oblibene.png"></app-app-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  @if (auth.user(); as user) {
-  <p class="state-message">Účet: {{ user.email || user.displayName || user.uid }}</p>
-  } @if (logoutError()) {
-  <p class="state-message" role="alert">{{ logoutError() }}</p>
-  } @if (counterService.errorMessage()) {
-  <p class="state-message" role="alert">{{ counterService.errorMessage() }}</p>
-  } @if (!counterService.initialized()) {
-  <div class="state-message">
-    <ion-spinner></ion-spinner>
-    <p>Načítám historii…</p>
-  </div>
-  } @else if (counterService.counters().length === 0) {
-  <p class="state-message">Historie je zatím prázdná.</p>
-  } @else {
-  <div class="history-header">
-    <p>Počet záznamů: {{ counterService.counters().length }}</p>
-    <ion-button color="danger" fill="outline" size="small" (click)="clear()"> Vymazat vše </ion-button>
-  </div>
+  <div style="max-width: 640px; margin: 0 auto">
+    @if (counterService.counters().length > 0) {
+    <ion-searchbar
+      [value]="filterQuery()"
+      (ionInput)="filterQuery.set($event.detail.value ?? '')"
+      placeholder="Hledat oblíbené místo..."
+      style="padding-left: 0; padding-right: 0; margin-bottom: 8px"
+    ></ion-searchbar>
+    } @if (counterService.counters().length === 0) {
+    <div style="text-align: center; padding: 28px 12px; opacity: 0.85">
+      <img
+        src="assets/oblibene.png"
+        alt=""
+        style="width: 48px; height: 48px; object-fit: contain; margin-bottom: 8px"
+      />
+      <p>Zatím nemáš žádná oblíbená místa. Ulož si nějaké v záložce <strong>Počasí</strong>.</p>
+    </div>
+    } @else if (filteredCounters().length === 0) {
+    <p style="text-align: center; opacity: 0.75; padding: 16px 0">Žádné oblíbené místo neodpovídá hledání.</p>
+    } @else {
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      @for (item of filteredCounters(); track item.id) {
+      <div
+        role="button"
+        tabindex="0"
+        (click)="openPlaceWeather(item.name, item.value)"
+        (keydown.enter)="openPlaceWeather(item.name, item.value)"
+        (keydown.space)="openPlaceWeather(item.name, item.value); $event.preventDefault()"
+        style="
+          background: #121218;
+          border: 1px solid rgba(212, 175, 55, 0.22);
+          border-radius: 16px;
+          padding: 14px 16px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          cursor: pointer;
+        "
+      >
+        <div>
+          <div style="font-size: 1.1rem; font-weight: 700; color: #f4f4f6">{{ item.name }}</div>
+          <div style="font-size: 1.6rem; font-weight: 800; color: #e6c687; margin: 4px 0">{{ item.value }} °C</div>
+          <div style="font-size: 0.82rem; color: #a1a1aa">Klepnutím zobrazíš aktuální počasí</div>
+        </div>
 
-  <ion-list>
-    @for (counter of counterService.counters(); track counter.id) {
-    <ion-item>
-      <ion-label>
-        <h2>{{ counter.name }}</h2>
-        <p>{{ counter.createdAt | date: 'd. M. y, HH:mm' }}</p>
-      </ion-label>
-
-      <ion-note slot="end">{{ counter.value }}</ion-note>
-
-      <ion-button slot="end" color="danger" fill="clear" aria-label="Odstranit záznam" (click)="remove(counter.id)">
-        Odstranit
-      </ion-button>
-    </ion-item>
+        <div style="display: flex; align-items: center; gap: 4px">
+          <ion-icon name="star" style="color: #d4af37; font-size: 1.15rem"></ion-icon>
+          <ion-button fill="clear" color="danger" aria-label="Smazat místo" (click)="removeFavorite(item.id, $event)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+      }
+    </div>
     }
-  </ion-list>
-  }
+
+    <ion-button expand="block" fill="outline" style="margin-top: 16px" (click)="addNewPlace()">
+      <ion-icon slot="start" name="add-outline"></ion-icon>
+      Přidat další místo
+    </ion-button>
+  </div>
 </ion-content>
