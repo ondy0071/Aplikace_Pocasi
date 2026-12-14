@@ -14,8 +14,8 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 
-import { CounterService } from '../services/counter.service';
 import { FirebaseAuthService } from '../services/firebase-auth.service';
+import { FirebaseCounterService } from '../services/firebase-counter.service';
 
 @Component({
   selector: 'app-tab2',
@@ -36,7 +36,7 @@ import { FirebaseAuthService } from '../services/firebase-auth.service';
   ],
 })
 export class Tab2Page implements OnInit {
-  readonly counterService = inject(CounterService);
+  readonly counterService = inject(FirebaseCounterService);
   readonly auth = inject(FirebaseAuthService);
   readonly authError = signal('');
 
