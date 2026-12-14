@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import type { OnInit } from '@angular/core';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   IonButton,
   IonContent,
@@ -15,6 +15,7 @@ import {
 } from '@ionic/angular';
 
 import { CounterService } from '../services/counter.service';
+import { FirebaseAuthService } from '../services/firebase-auth.service';
 
 @Component({
   selector: 'app-tab2',
@@ -36,9 +37,18 @@ import { CounterService } from '../services/counter.service';
 })
 export class Tab2Page implements OnInit {
   readonly counterService = inject(CounterService);
+  readonly auth = inject(FirebaseAuthService);
+  readonly authError = signal('');
 
   async ngOnInit(): Promise<void> {
     await this.counterService.initialize();
+
+    try {
+      await this.auth.initialize();
+    } catch (error) {
+      console.error(error);
+      this.authError.set('Přihlášení se nezdařilo. Zkontrolujte konfiguraci.');
+    }
   }
 
   async remove(id: string): Promise<void> {
